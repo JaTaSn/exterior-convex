@@ -35,6 +35,9 @@ is usually in `code/oneoff/`; the pipelines are in `code/`.
   session 58.
 - **`fibres/`** — fibre counts of the sum map, from 2026-11-08, with its own README
   (`code/fibres/`, `code/oneoff/small_n_fibre_counts.py`); LOGBOOK session 56 onwards.
+- **`2026-12-22_maclaurin-simplex-checks/`** — the short checks for the separate paper "A Maclaurin
+  inequality on the faces of a simplex" (`code/oneoff/ffk51_*`, `maclaurin_sharpness_integer_check.py`),
+  with a README. The large search behind the same paper is `2026-12-06_ffk51-onestep-check.md`.
 
 The files left at this level are single runs; each one's header, or the LOGBOOK entry of its
 date, says what produced it.

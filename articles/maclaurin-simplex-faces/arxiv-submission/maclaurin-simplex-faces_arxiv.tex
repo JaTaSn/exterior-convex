@@ -1,0 +1,976 @@
+\documentclass[11pt, a4paper, abstract=yes]{scrartcl}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{amsthm,amssymb,amsmath}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{mexample}[definition]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{claim}[definition]{Claim}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\newtheorem{cor}[definition]{Corollary}
+\newtheorem{conjecture}[definition]{Conjecture}
+\newtheorem{question}[definition]{Question}
+\newcommand{\set}[1]{\left\{{#1}\right\}}
+\newcommand\setsuchas[2]{\left\{\,{#1}\,\vrule\,{#2}\,\right\}}
+\newcommand{\vek}[1]{\boldsymbol{#1}}
+\newcommand{\NN}{{\mathbb{N}}}
+\newcommand{\NNp}{{\mathbb{N}_+}}
+\newcommand{\ZZ}{{\mathbb{Z}}}
+\newcommand{\CC}{{\mathbb{C}}}
+\newcommand{\RR}{{\mathbb{R}}}
+\newcommand{\QQ}{{\mathbb{Q}}}
+\newcommand{\seqnum}[1]{\href{https://oeis.org/#1}{\textrm \underline{#1}}}
+\author{Jan Snellman\thanks{Department of Mathematics, Linköping University, 581 83 Linköping, Sweden. \texttt{jan.snellman@liu.se}. ORCID: \href{https://orcid.org/0009-0002-6676-5068}{0009-0002-6676-5068}}}
+\usepackage[T1]{fontenc}
+\usepackage{orcidlink}
+\usepackage{booktabs}
+\usepackage{etoolbox}
+\AtEndEnvironment{mexample}{\hfill$\Diamond$}
+\AtEndEnvironment{remark}{\hfill$\triangleright$}
+\AtEndEnvironment{definition}{\hfill$\triangleleft$}
+\hypersetup{hidelinks}
+\setlength{\emergencystretch}{3em}
+\KOMAoptions{captions=nooneline}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cF}{\mathcal{F}}
+\author{Jan Snellman \orcidlink{0009-0002-6676-5068}\thanks{Department of Mathematics, Linköping University, 581 83 Linköping, Sweden. \texttt{jan.snellman@liu.se}.}}
+\date{December 23, 2026}
+\title{A Maclaurin inequality on the faces of a simplex}
+\hypersetup{
+ pdfauthor={},
+ pdftitle={A Maclaurin inequality on the faces of a simplex},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={},
+ pdflang={English}}
+\let\autocite\cite
+\let\parencite\cite
+
+\begin{document}
+
+\maketitle
+\begin{abstract}
+In 1982 Sós and Straus generalised the Motzkin--Straus theorem. Put nonnegative weights on the
+complete \(l\)-vertex subgraphs of a graph \(G\), normalised so that their \(l\)-th powers sum to
+one, and give each complete \((l+1)\)-vertex subgraph the product of the weights of its \(l\)-vertex
+faces. Then the sum of these products is at most
+\(\binom{\omega}{l+1}\binom{\omega}{l}^{-(l+1)/l}\), where \(\omega\) is the clique number of
+\(G\). Their proof moves all the weight onto a single clique and then states that, on a clique,
+equal weights are optimal: ``it is now easy to see''. For \(l=1\) this is Maclaurin's inequality, but
+for \(l\ge2\) the statement about a single clique is the whole difficulty. We prove it, as a
+Maclaurin inequality for weights on the faces of one dimension of a simplex, by induction on
+the dimension using Hölder's inequality and a Cauchy--Schwarz estimate. The proof is formally verified in
+Lean~4, and so is the application that follows. As an application we give two short proofs of the Lovász-type shadow bound of Frankl,
+Füredi and Kalai for \(r\)-coloured families, whose printed proof does not cover the case of more
+colours than the size of the sets; that case was first proved by Frohmader, by other means.
+\end{abstract}
+
+\medskip\noindent\textbf{Keywords.} Maclaurin inequality; Motzkin--Straus theorem; clique;
+Kruskal--Katona theorem; coloured complex; shadow; Hölder inequality; formal verification.\par
+\smallskip\noindent\textbf{2020 Mathematics Subject Classification.} Primary 05D05, 26D15;
+Secondary 05C35, 05C65, 05E45.
+\medskip
+\section{Introduction}
+\label{sec-intro}
+\subsection{The theorem of Sós and Straus}
+\label{sec-intro-ss}
+Motzkin and Straus \autocite{MotzkinStraus1965} gave nonnegative weights \(x_1,\dots,x_n\) with
+\(x_1+\dots+x_n=1\) to the vertices of a graph \(G\), and showed that \(\sum_{\{i,j\}\in E(G)}x_ix_j\), summed over the
+edges of \(G\), is at most \(\frac12(1-1/\omega)\), where \(\omega\) is the clique number of \(G\);
+the maximum is attained by equal weights on a largest clique. Their theorem gives a short proof of
+Turán's theorem. Sós and Straus \autocite{SosStraus1982Extremals} generalised it from vertices to
+complete subgraphs. Let \(l\ge1\). For \(j\ge1\) write \(\cK_j(G)\) for the set of complete
+subgraphs of \(G\) on \(j\) vertices (the \emph{\(j\)-cliques}), each identified with its vertex set.
+Attach a weight \(x(H)\ge0\) to every \(l\)-clique \(H\), normalised by
+\(\sum_{H\in\cK_l(G)}x(H)^l=1\), and put
+\[
+  f_G(x)=\sum_{H'\in\cK_{l+1}(G)}\ \prod_{\substack{H\subset H'\\ |H|=l}} x(H),
+\]
+the sum over the \((l+1)\)-cliques \(H'\) of \(G\), the product over the \(l+1\) faces of \(H'\) of size
+\(l\). Their Theorem~1.2 \autocite[p.~248]{SosStraus1982Extremals} states that
+\[
+  \max_x f_G(x)=\binom{\omega}{l+1}\binom{\omega}{l}^{-(l+1)/l},
+\]
+attained by the weight \(\binom{\omega}{l}^{-1/l}\) on each \(l\)-subset of a largest clique and
+\(0\) elsewhere. The case \(l=1\) is the Motzkin--Straus theorem.
+
+The proof in \autocite[pp.~248--249]{SosStraus1982Extremals} has two steps. The first, a ``Transfer
+Lemma'' (their Lemma~1.1), shows that some maximising weight lives on the \(l\)-subsets of a single
+clique; we recall it in Section~\ref{sec-ss}. The second step is one sentence: ``It is now easy to see
+that \(f_G\) is maximal if all \(H_l\subset H_k\) are given equal weight.'' Here \(H_k\) is the clique
+and \(H_l\) runs over its \(l\)-subsets. For \(l=1\) this is Maclaurin's inequality
+\(e_2/\binom{q}{2}\le(e_1/q)^2\) for the elementary symmetric functions of the \(q\) vertex weights,
+and is indeed easy. For \(l\ge2\) it is the entire content of the theorem, since the reduction to one
+clique leaves exactly the case of a complete graph, and we do not know an easy argument. The
+function \(f_G\) is not concave in the natural variables, and the arithmetic--geometric mean
+inequality applied to each product gives only a bound with the wrong constant. As far as we could
+find, the step has not been supplied in the literature that cites the paper (Remark~\ref{rem-search}).
+
+This paper supplies it.
+\subsection{The main result}
+\label{sec-intro-main}
+Write \([r]=\{1,\dots,r\}\), and \(\binom{X}{j}\) for the family of \(j\)-element subsets of a finite
+set \(X\). For \(r\ge k\ge2\) and a function \(u\colon\binom{[r]}{k-1}\to[0,\infty)\), a weight on the
+\((k-2)\)-dimensional faces of the simplex with vertex set \([r]\), put
+\[
+  K(u)=\sum_{A\in\binom{[r]}{k}}\ \prod_{B\in\binom{A}{k-1}}u(B),
+  \qquad
+  S(u)=\sum_{B\in\binom{[r]}{k-1}}u(B)^{k-1}.
+\]
+
+\begin{theorem}
+Let \(r\ge k\ge2\) and \(u\colon\binom{[r]}{k-1}\to[0,\infty)\). Then
+\[
+  \left(\frac{K(u)}{\binom{r}{k}}\right)^{1/k}\le\left(\frac{S(u)}{\binom{r}{k-1}}\right)^{1/(k-1)},
+\]
+that is, \(K(u)\le\binom rk\bigl(S(u)/\binom r{k-1}\bigr)^{k/(k-1)}\), with equality when \(u\) is
+constant.
+\label{thm-main}
+\end{theorem}
+
+With \(k=l+1\), \(r=q\) and \(S(u)=1\) this is the step that Sós and Straus left as easy. So their
+Theorem~1.2 holds as stated (Theorem~\ref{thm-ss} below).
+
+Theorem~\ref{thm-main} is a Maclaurin inequality in a precise sense. If the weights are products,
+\(u(B)=\prod_{i\in B}x_i\) with \(x_i\ge0\), then
+\[
+  \prod_{B\in\binom A{k-1}}u(B)=\prod_{i\in A}x_i^{k-1}
+  \qquad\text{and}\qquad
+  u(B)^{k-1}=\prod_{i\in B}x_i^{k-1}.
+\]
+So with \(y_i=x_i^{k-1}\) we get \(K(u)=e_k(y)\) and \(S(u)=e_{k-1}(y)\), and the theorem becomes
+Maclaurin's inequality
+\[
+  \left(\frac{e_k(y)}{\binom rk}\right)^{1/k}\le\left(\frac{e_{k-1}(y)}{\binom r{k-1}}\right)^{1/(k-1)}
+\]
+between two consecutive levels. In general a weight on the \((k-1)\)-subsets need not come from weights on the vertices, and
+Theorem~\ref{thm-main} says that the inequality survives.
+
+The proof (Section~\ref{sec-main}) is an induction on \(k\) through the link of a vertex. Splitting
+\(K(u)\) at each vertex \(i\), Hölder's inequality separates the faces avoiding \(i\) from those
+containing it, and the induction hypothesis applies to the second kind, which form a weighted
+simplex of one dimension lower on \([r]\setminus\{i\}\). What is left is an estimate for
+\(\sum_{i=1}^r d_i(S-d_i)^{1/(k-1)}\), where \(d_i\) is the part of \(S(u)\) carried by the faces through
+\(i\) (each face is counted in \(k-1\) of the \(d_i\)); it follows from Hölder's inequality once more and from Cauchy--Schwarz
+(Lemma~\ref{lem-vertex-sum}). For \(k=3\) there is a second proof by eigenvalues
+(Section~\ref{sec-k3}).
+\subsection{Shadows of coloured families}
+\label{sec-intro-shadows}
+The question that led to this paper was not about Sós and Straus. Frankl, Füredi and Kalai
+\autocite{Frankl1988Shadows} proved a Kruskal--Katona theorem for \emph{\(r\)-coloured} families: families of
+\(k\)-sets on a ground set divided into \(r\) colour classes, each member meeting each class at most
+once. Their Theorem~5.1 is a real-valued version in the style of Lovász: given such a family
+\(\cF\), define the real number \(x\ge0\) by \(|\cF|=\binom rk x^k\), that is,
+\(x=\bigl(|\cF|/\binom rk\bigr)^{1/k}\). Then for \(1\le l\le k\) the \(l\)-subsets of the members of
+\(\cF\) number at least \(\binom rl x^l\). Their proof is complete when \(r=k\) and does not go
+through when \(r>k\) (Remark~\ref{rem-ffk}). That case was proved by Frohmader
+\autocite[Theorem~1.4]{Frohmader2010}, as an asymptotic consequence of the coloured Kruskal--Katona
+theorem itself \autocite{Chong2014Colored,Frankl1988Shadows,London1994ColoredKK}.
+
+In Section~\ref{sec-shadows} we give two short proofs of the one-step case \(l=k-1\), which implies the
+others. The first applies Sós and Straus's Theorem~1.2, now complete, to the complete \(r\)-partite
+graph. The second uses the Loomis--Whitney inequality inside each set of colours, followed by
+Theorem~\ref{thm-main}, and gives a finer inequality in the numbers of shadow sets of each colour type
+(Proposition~\ref{prop-flag}). Neither uses the coloured Kruskal--Katona theorem. So the shadow bound
+was within reach of Sós and Straus's paper six years before it was stated.
+\subsection{Related results}
+\label{sec-intro-related}
+\begin{itemize}
+\item \textbf{The limit \(r\to\infty\).} Theorem~\ref{thm-main} says that \(K(u)\le c_{r,k}\,S(u)^{k/(k-1)}\) with
+\(c_{r,k}=\binom rk\binom r{k-1}^{-k/(k-1)}\). The constant \(c_{r,k}\) does not decrease with \(r\)
+(Lemma~\ref{lem-monotone}), and as \(r\to\infty\) it tends to
+\(c_{\infty,k}=((k-1)!)^{k/(k-1)}/k!\). So
+\[
+    K(u)\le\frac{((k-1)!)^{k/(k-1)}}{k!}\,S(u)^{k/(k-1)}
+  \]
+for weights \(u\) on the \((k-1)\)-subsets of a finite set of any size: an inequality whose
+constant does not depend on the number of vertices, and which is weaker than
+Theorem~\ref{thm-main} for every \(r\). For \(k=3\) it reads \(K(u)\le\frac{\sqrt2}3S(u)^{3/2}\), the
+weighted form of the bound \(\frac{\sqrt2}3m^{3/2}\) for the number of triangles in a graph with
+\(m\) edges. This inequality without \(r\) follows from Finner's generalisation of Hölder's
+inequality \autocite{Finner1992,Friedgut2004}, and Chao and Yu state it for integer weights
+\autocite[Theorem~5.5]{ChaoYu2024KruskalKatonaType}. Theorem~\ref{thm-main} is the sharp form for a
+fixed number \(r\) of vertices.
+\item \textbf{The case \(k=3\).} Through the eigenvalues of the weight matrix, the case \(k=3\) follows from
+the bound on the largest possible sum of cubes of \(r\) real numbers with sum zero and given sum of squares, which
+is in Rivin \autocite[Theorem~3]{Rivin2002Cycles} (Section~\ref{sec-k3}).
+\item \textbf{Weights \(0\) and \(1\).} For indicator weights, Theorem~\ref{thm-main} bounds the number of
+\(k\)-subsets of \([r]\) all of whose \((k-1)\)-subsets lie in a given family. Lovász's form of the
+Kruskal--Katona theorem \cite[Problem~13.31]{Lovasz1979Problems}, \cite[Theorem~2.4]{Frohmader2010} gives a stronger
+bound (Remark~\ref{rem-01}), so the content of Theorem~\ref{thm-main} lies in the weights.
+\end{itemize}
+\subsection{Formal verification}
+\label{sec-intro-lean}
+Theorem~\ref{thm-main} is proved in Lean~4 with Mathlib, for weights on the \((k-1)\)-subsets of an
+arbitrary finite set, together with the form with powers cleared,
+\[
+  K(u)^{k-1}\binom r{k-1}^k\le\binom rk^{k-1}S(u)^k .
+\]
+So are the discrete Loomis--Whitney inequality
+in the form we use, and the shadow bound of Frankl, Füredi and Kalai for all \(r\ge k\), by the
+second of our two proofs. The formal proofs follow the ones printed here and depend only on Lean's
+standard axioms. Section~\ref{sec-lean} has the details.
+\section{The inequality on the faces of a simplex}
+\label{sec-main}
+Throughout this section \(V\) is a finite set with \(r\) elements, \(k\ge2\), and
+\(u\colon\binom{V}{k-1}\to[0,\infty)\). We write \(K(u)\) and \(S(u)\) as in the introduction, with
+\(V\) in place of \([r]\), and \(S=S(u)\).
+
+\begin{mexample}
+For \(k=2\) and \(V=[r]\) the weight lives on the vertices, \(u(\{i\})=u_i\), and
+\[
+  K(u)=\sum_{1\le i<j\le r}u_iu_j=e_2(u),\qquad S(u)=\sum_{i=1}^ru_i=e_1(u).
+\]
+Theorem~\ref{thm-main} reads \(e_2\le\binom r2(e_1/r)^2\). Since \(2e_2=e_1^2-\sum_{i=1}^ru_i^2\) and
+\(\sum_{i=1}^ru_i^2\ge e_1^2/r\) by Cauchy--Schwarz, this holds, with
+equality exactly for constant \(u\).
+\label{ex-k2}
+\end{mexample}
+
+\begin{mexample}
+For \(k=3\) and \(r=4\) the weight lives on the six edges of a tetrahedron, \(K(u)\) is the sum over
+the four triangles of the product of their three edge weights, and \(S(u)\) is the sum of the
+squares of the six edge weights. The theorem says \(K\le4(S/6)^{3/2}\). Weight \(1\) on the three
+edges of one triangle and \(0\) on the others gives \(K=1\) and \(S=3\), and
+\(4(3/6)^{3/2}=\sqrt2\approx1.41\). Weight \(1\) on all six edges gives \(K=4=4(6/6)^{3/2}\), equality.
+\label{ex-k3r4}
+\end{mexample}
+\subsection{Counting at a vertex}
+\label{sec-main-counting}
+For a vertex \(i\in V\) put
+\[
+  d_i=\sum_{B'\in\binom{V\setminus\{i\}}{k-2}}u(B'\cup\{i\})^{k-1},
+\]
+the part of \(S\) carried by the faces \(B'\cup\{i\}\) through \(i\) (each face is counted in \(k-1\) of the
+\(d_i\)), and for \(A'\in\binom{V\setminus\{i\}}{k-1}\) put
+\[
+  w_i(A')=\prod_{C\in\binom{A'}{k-2}}u(C\cup\{i\}).
+\]
+
+\begin{lemma}
+With this notation:
+\begin{enumerate}
+\item \(k\,K(u)=\sum_{i\in V}T_i\), where \(T_i=\sum_{A'\in\binom{V\setminus\{i\}}{k-1}}u(A')\,w_i(A')\);
+\item \(\sum_{A'\in\binom{V\setminus\{i\}}{k-1}}u(A')^{k-1}=S-d_i\) for each \(i\);
+\item \(\sum_{i\in V}d_i=(k-1)S\), and \(0\le d_i\le S\).
+\end{enumerate}
+\label{lem-counting}
+\end{lemma}
+
+\begin{proof}
+Each \(A\in\binom Vk\) has \(k\) elements, and those \(A\) that contain \(i\) are the sets
+\(A'\cup\{i\}\) with \(A'\in\binom{V\setminus\{i\}}{k-1}\). So
+\[
+  k\,K(u)=\sum_{i\in V}\ \sum_{A'\in\binom{V\setminus\{i\}}{k-1}}\ \prod_{B\in\binom{A'\cup\{i\}}{k-1}}u(B).
+\]
+The \((k-1)\)-subsets of \(A'\cup\{i\}\) are \(A'\) itself, the only one avoiding \(i\), and the sets
+\(C\cup\{i\}\) with \(C\in\binom{A'}{k-2}\). So
+\[
+  \prod_{B\in\binom{A'\cup\{i\}}{k-1}}u(B)=u(A')\,w_i(A'),
+\]
+which gives (1). The faces avoiding \(i\) are the \((k-1)\)-subsets of \(V\setminus\{i\}\), and \(d_i\) is
+the sum over all the other faces, which gives (2). In \(\sum_{i\in V}d_i\) each \(B\in\binom V{k-1}\) is
+counted once for each of its \(k-1\) elements, which gives (3).
+\end{proof}
+\subsection{The sum over the vertices}
+\label{sec-main-vertex-sum}
+The next lemma is about arbitrary real numbers \(z_1,\dots,z_r\in[0,S]\), and its first bound allows
+them any sum \(D\). We shall apply it to \(z_i=d_i\), the numbers of the previous subsection, for which
+\(D=(k-1)S\) always holds, by Lemma~\ref{lem-counting}(3).
+
+\begin{lemma}
+Let \(0<\alpha\le1\), \(S\ge0\), and \(z_1,\dots,z_r\in[0,S]\) with \(D=\sum_{i=1}^rz_i\). Then
+\[
+  \sum_{i=1}^rz_i(S-z_i)^\alpha\le D^{1-\alpha}\Bigl(SD-\frac{D^2}{r}\Bigr)^\alpha.
+\]
+In particular, if \(D=(k-1)S\) with \(2\le k\le r\) and \(\alpha=1/(k-1)\), then
+\[
+  \sum_{i=1}^rz_i(S-z_i)^{1/(k-1)}\le(k-1)\Bigl(\frac{r-k+1}{r}\Bigr)^{1/(k-1)}S^{k/(k-1)}.
+\]
+\label{lem-vertex-sum}
+\end{lemma}
+
+\begin{proof}
+Since \(\sum_{i=1}^r\sum_{j=1}^rSz_i=rSD\) and \(\sum_{i=1}^r\sum_{j=1}^rz_iz_j=D^2\), we have
+\[
+  SD-\frac{D^2}r=\frac1r\sum_{i=1}^r\sum_{j=1}^rz_i(S-z_j)\ge0,
+\]
+because \(z_i\ge0\) and \(z_j\le S\). If \(D=0\) all \(z_i\) vanish and there is nothing to prove.
+
+For \(\alpha=1\) the claim is
+\[
+  \sum_{i=1}^rz_i(S-z_i)=SD-\sum_{i=1}^rz_i^2\le SD-\frac{D^2}r,
+\]
+that is, \(D^2\le r\sum_{i=1}^rz_i^2\). This is the Cauchy--Schwarz inequality (Hölder's inequality with both
+exponents equal to \(2\)) for the vectors \((z_1,\dots,z_r)\) and \((1,\dots,1)\).
+
+For \(\alpha<1\) write \(z_i(S-z_i)^\alpha=z_i^{1-\alpha}\bigl(z_i(S-z_i)\bigr)^\alpha\) and apply Hölder's
+inequality to the vectors
+\[
+  \bigl(z_i^{1-\alpha}\bigr)_{i=1}^r\ \text{with exponent }\frac1{1-\alpha},\qquad
+  \bigl(z_i^\alpha(S-z_i)^\alpha\bigr)_{i=1}^r\ \text{with exponent }\frac1\alpha .
+\]
+The exponents are conjugate, since \((1-\alpha)+\alpha=1\), and we get
+\[
+  \sum_{i=1}^rz_i(S-z_i)^\alpha\le\Bigl(\sum_{i=1}^rz_i\Bigr)^{1-\alpha}\Bigl(\sum_{i=1}^rz_i(S-z_i)\Bigr)^\alpha
+  \le D^{1-\alpha}\Bigl(SD-\frac{D^2}r\Bigr)^\alpha,
+\]
+by the case \(\alpha=1\) and monotonicity of \(t\mapsto t^\alpha\).
+
+For the second statement,
+\[
+  SD-\frac{D^2}r=(k-1)S^2\,\frac{r-k+1}r,
+\]
+and so
+\[
+  D^{1-\alpha}\Bigl(SD-\frac{D^2}r\Bigr)^\alpha
+  =\bigl((k-1)S\bigr)^{1-\alpha}\Bigl((k-1)S^2\,\frac{r-k+1}r\Bigr)^\alpha
+  =(k-1)\Bigl(\frac{r-k+1}r\Bigr)^\alpha S^{1+\alpha},
+\]
+where \(1+\alpha=k/(k-1)\).
+\end{proof}
+
+\begin{remark}
+The second statement also follows from concavity: \(\varphi(t)=t(S-t)^\alpha\) is concave on \([0,S]\)
+for \(0<\alpha\le1\), so \(\sum_{i=1}^r\varphi(z_i)\le r\,\varphi(D/r)\) by Jensen's inequality, and
+\({r\varphi((k-1)S/r)}\) is the right-hand side. The Hölder route needs no calculus, and it is the
+one the formal proof uses.
+\label{rem-jensen}
+\end{remark}
+\subsection{Proof of the main theorem}
+\label{sec-main-proof}
+\begin{proof}[Proof of Theorem~\ref{thm-main}]
+We prove the theorem for every finite set \(V\) with \(|V|=r\ge k\), by induction on \(k\).
+
+\emph{The case \(k=2\)} is Example~\ref{ex-k2}. It is also the special case \(\alpha=1\) of
+Lemma~\ref{lem-vertex-sum}: here \(z_i=d_i=u_i\), \(T_i=u_i(S-u_i)\) and \(D=S\), so
+\(2K=\sum_{i\in V}d_i(S-d_i)\le S^2-S^2/r\), which is \(K\le\binom r2(S/r)^2\).
+
+\emph{The induction step.} Let \(k\ge3\) and assume the theorem for \(k-1\) and every ground set of size
+at least \(k-1\). Put \(\alpha=1/(k-1)\) and \(p=(k-1)/(k-2)\), so that \(\alpha+1/p=1\). Fix
+\(i\in V\) and write \(\mathcal A_i=\binom{V\setminus\{i\}}{k-1}\). Apply Hölder's inequality to the vectors
+\[
+  \bigl(u(A')\bigr)_{A'\in\mathcal A_i}\ \text{with exponent }k-1,\qquad
+  \bigl(w_i(A')\bigr)_{A'\in\mathcal A_i}\ \text{with exponent }p .
+\]
+The exponents are conjugate, and \(\sum_{A'\in\mathcal A_i}u(A')^{k-1}=S-d_i\) by
+Lemma~\ref{lem-counting}(2), so
+\[
+  T_i=\sum_{A'\in\mathcal A_i}u(A')\,w_i(A')\le(S-d_i)^\alpha\Bigl(\sum_{A'\in\mathcal A_i}w_i(A')^p\Bigr)^{1/p}.
+\]
+Define \(y_i\colon\binom{V\setminus\{i\}}{k-2}\to[0,\infty)\)
+by \(y_i(C)=u(C\cup\{i\})^p\). Then \(w_i(A')^p=\prod_{C\in\binom{A'}{k-2}}y_i(C)\) for \(A'\in\mathcal A_i\), so
+\(\sum_{A'\in\mathcal A_i}w_i(A')^p\) is \(K(y_i)\) for the ground set \(V\setminus\{i\}\) and the parameter
+\(k-1\). Moreover \(y_i(C)^{k-2}=u(C\cup\{i\})^{p(k-2)}=u(C\cup\{i\})^{k-1}\), so \(S(y_i)=d_i\) by
+the definition of \(d_i\). Since \(|V\setminus\{i\}|=r-1\ge k-1\), the induction hypothesis gives
+\[
+  \sum_{A'\in\mathcal A_i}w_i(A')^p\le\binom{r-1}{k-1}\Bigl(\frac{d_i}{\binom{r-1}{k-2}}\Bigr)^{p},
+  \qquad\text{so}\qquad
+  \Bigl(\sum_{A'\in\mathcal A_i}w_i(A')^p\Bigr)^{1/p}\le a\,d_i,
+\]
+with \(a=\binom{r-1}{k-1}^{(k-2)/(k-1)}\binom{r-1}{k-2}^{-1}\). Hence \(T_i\le a\,d_i(S-d_i)^\alpha\), and by Lemma~\ref{lem-counting}(1),(3) and Lemma~\ref{lem-vertex-sum} with \(z_i=d_i\),
+\[
+  K(u)=\frac1k\sum_{i\in V}T_i\le\frac ak(k-1)\Bigl(\frac{r-k+1}r\Bigr)^{\alpha}S^{k/(k-1)}.
+\]
+It remains to identify the constant. Write \(c=\binom r{k-1}\). Then
+\(\binom{r-1}{k-1}=c\,(r-k+1)/r\) and \(\binom{r-1}{k-2}=c\,(k-1)/r\), so
+\begin{align*}
+  \frac ak(k-1)\Bigl(\frac{r-k+1}r\Bigr)^{\alpha}
+  &=\frac1k\Bigl(\frac{r-k+1}rc\Bigr)^{1-\alpha}\frac r{(k-1)c}(k-1)\Bigl(\frac{r-k+1}r\Bigr)^{\alpha}\\
+  &=\frac{r-k+1}k\,c^{-\alpha}=\binom rk\,c^{-k/(k-1)},
+\end{align*}
+using \(\binom rk=c\,(r-k+1)/k\). This is the theorem. For constant \(u\) both sides equal
+\(\binom rku^k\).
+\end{proof}
+
+\begin{remark}
+Every inequality in the proof is an equality when \(u\) is constant, as it must be. We have not
+determined the equality cases in general.
+\label{rem-equality}
+\end{remark}
+\subsection{A second proof for \(k=3\)}
+\label{sec-k3}
+\begin{proof}[Second proof of Theorem~\ref{thm-main} for \(k=3\)]
+Take \(V=[r]\), and let \(U\) be the symmetric \(r\times r\) matrix with zero diagonal and \(U_{ij}=u(\{i,j\})\) for
+\(i\ne j\). In \(\operatorname{tr}U^3=\sum_{i,j,l=1}^rU_{ij}U_{jl}U_{li}\) every term with a repeated index
+contains a diagonal entry, and each triangle \(\{i,j,l\}\) occurs in \(3!\) orders, so
+\(\operatorname{tr}U^3=6K(u)\). The eigenvalues \(\lambda_1,\dots,\lambda_r\) of \(U\) are real and
+satisfy \(\sum_{i=1}^r\lambda_i=\operatorname{tr}U=0\) and \(\sum_{i=1}^r\lambda_i^2=\operatorname{tr}U^2=2S(u)\). It
+suffices to show that \(\sum_{i=1}^r\lambda_i=0\) and \(\sum_{i=1}^r\lambda_i^2=1\) imply
+\(\sum_{i=1}^r\lambda_i^3\le(r-2)/\sqrt{r(r-1)}\) \autocite[Theorem~3]{Rivin2002Cycles}. By Cauchy--Schwarz,
+\(\lambda_i^2=\bigl(\sum_{j\in[r]\setminus\{i\}}\lambda_j\bigr)^2\le(r-1)(1-\lambda_i^2)\), so \(\lambda_i\le M\) with
+\(M=\sqrt{(r-1)/r}\).
+
+Put \(m=1/\sqrt{r(r-1)}\), so that \(M=(r-1)m\). The cubic
+\[
+  (\lambda-M)(\lambda+m)^2=\lambda^3+(2m-M)\lambda^2+(m^2-2Mm)\lambda-Mm^2
+\]
+is \(\le0\) for \(\lambda\le M\), hence at each \(\lambda_i\). Summing over \(i\) we get
+\[
+  0\ge\sum_{i=1}^r\lambda_i^3+(2m-M)\sum_{i=1}^r\lambda_i^2+(m^2-2Mm)\sum_{i=1}^r\lambda_i-rMm^2
+  =\sum_{i=1}^r\lambda_i^3+2m-M-rMm^2,
+\]
+because \(\sum_{i=1}^r\lambda_i^2=1\) and \(\sum_{i=1}^r\lambda_i=0\). Since \(rm^2=1/(r-1)\), the last term is
+\[
+  rMm^2=\frac M{r-1}=m,
+\]
+and so
+\[
+  \sum_{i=1}^r\lambda_i^3\le M-2m+m=M-m=(r-2)m=\frac{r-2}{\sqrt{r(r-1)}} .
+\]
+If \(S=0\) then \(u=0\) and there is nothing to prove. Otherwise apply this to the numbers
+\(\lambda_i/\sqrt{2S}\), whose squares sum to \(1\) and whose cubes sum to \(6K/(2S)^{3/2}\). Hence
+\[
+  6K\le\frac{r-2}{\sqrt{r(r-1)}}\,(2S)^{3/2},
+\]
+which is \(K\le\binom r3\bigl(S/\binom r2\bigr)^{3/2}\).
+\end{proof}
+
+The bound on \(\sum_{i=1}^r\lambda_i^3\) is, up to the factor \(\sqrt r\), the largest skewness of \(r\)
+numbers with mean zero, and the extremal configuration \(\lambda=(M,-m,\dots,-m)\) is the spectrum of the complete graph, scaled.
+\section{The theorem of Sós and Straus}
+\label{sec-ss}
+We restate the theorem in the notation of the introduction and assemble its proof: Sós and Straus's
+Transfer Lemma, Theorem~\ref{thm-main}, and a monotonicity lemma for the constant.
+
+\begin{lemma}[Transfer Lemma {\cite[Lemma~1.1]{SosStraus1982Extremals}}]
+Let \(g\) and \(h\) be continuous functions on \([0,\infty)^m\) and \([0,\infty)^n\), homogeneous of
+degree \(l\ge1\), and let \(C\) and \(c\ge0\) be constants. Then \(F(x,y)=g(x)+h(y)+C\) attains its maximum over
+all \((x,y)\ge0\) with \({\sum_{i=1}^mx_i^l+\sum_{j=1}^ny_j^l=c}\) at a point with \(x=0\) or \(y=0\).
+\label{lem-transfer}
+\end{lemma}
+
+\begin{proof}
+Let \(\mathsf A\) and \(\mathsf B\) be the maxima of \(g\) and \(h\) on the parts of the unit
+\(l\)-spheres in the positive orthants. By homogeneity, a point with \(\sum_{i=1}^mx_i^l=a\) and
+\(\sum_{j=1}^ny_j^l=c-a\) has \(F\le\mathsf Aa+\mathsf B(c-a)+C\), with equality for suitable \(x,y\). This
+is linear in \(a\in[0,c]\), so its maximum is attained at \(a=0\) or \(a=c\).
+\end{proof}
+
+\begin{lemma}
+Let \(j\ge1\) be an integer and \(y\le r\) real numbers with \(y\ge j\) and \(r\ge j+1\). With the
+generalised binomial coefficients \(\binom yj=y(y-1)\cdots(y-j+1)/j!\),
+\[
+  \left(\frac{\binom y{j+1}}{\binom r{j+1}}\right)^{1/(j+1)}\le\left(\frac{\binom yj}{\binom rj}\right)^{1/j}.
+\]
+In particular, for an integer \(l\ge1\) the number \(\binom q{l+1}\binom ql^{-(l+1)/l}\) does not
+decrease as \(q\) runs over the integers \(q\ge l+1\).
+\label{lem-monotone}
+\end{lemma}
+
+\begin{proof}
+For \(0\le i\le j\) put
+\[
+  \rho_i=\frac{y-i}{r-i}=1-\frac{r-y}{r-i},\qquad\text{so that}\qquad
+  \rho_0\ge\rho_1\ge\dots\ge\rho_j\ge0,
+\]
+and let
+\[
+  P_j=\prod_{i=0}^{j-1}\rho_i=\frac{\binom yj}{\binom rj},\qquad
+  P_{j+1}=P_j\,\rho_j=\frac{\binom y{j+1}}{\binom r{j+1}}.
+\]
+Then \(\rho_j^{\,j}\le\rho_0\rho_1\cdots\rho_{j-1}=P_j\), so
+\[
+  P_{j+1}^{\,j}=P_j^{\,j}\,\rho_j^{\,j}\le P_j^{\,j+1}.
+\]
+Taking the \(j(j+1)\)-th root of both sides we get
+\[
+  P_{j+1}^{1/(j+1)}\le P_j^{1/j},
+\]
+which is the first statement.
+
+For the second statement let \(l+1\le q\le q'\) and take \(j=l\), \(y=q\), \(r=q'\). The \((l+1)\)-th
+power of the inequality is
+\[
+  \frac{\binom q{l+1}}{\binom{q'}{l+1}}\le\left(\frac{\binom ql}{\binom{q'}l}\right)^{(l+1)/l}.
+\]
+Multiplying both sides by \(\binom{q'}{l+1}\binom ql^{-(l+1)/l}\) we get
+\[
+  \binom q{l+1}\binom ql^{-(l+1)/l}\le\binom{q'}{l+1}\binom{q'}l^{-(l+1)/l}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Sós--Straus {\cite[Theorem~1.2]{SosStraus1982Extremals}}]
+Let \(G\) be a finite graph with clique number \(\omega\), let \(1\le l\le\omega\), and let \(x\) be a
+nonnegative weight on the \(l\)-cliques of \(G\) with \(\sum_{H\in\cK_l(G)}x(H)^l=1\). Then
+\(f_G(x)\le\binom\omega{l+1}\binom\omega l^{-(l+1)/l}\), with equality for the weight
+\(\binom\omega l^{-1/l}\) on the \(l\)-subsets of a largest clique and \(0\) elsewhere.
+\label{thm-ss}
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm-ss}]
+The set of admissible weights is compact and \(f_G\) is continuous, so
+a maximiser exists; choose one, \(x\), with the fewest nonzero values. Suppose two non-adjacent
+vertices \(a\) and \(b\) both lie in \(l\)-cliques of positive weight. Divide the variables into
+\(X_a\) (the \(l\)-cliques containing \(a\)), \(X_b\) (those containing \(b\)) and \(X_0\) (the rest);
+no \(l\)-clique contains both. No \((l+1)\)-clique contains both \(a\) and \(b\) either, and an
+\((l+1)\)-clique containing \(a\) has exactly \(l\) faces of size \(l\) through \(a\), its remaining
+face lying in \(X_0\). So, with \(X_0\) fixed, \(f_G=g_a+g_b+g_0\) with \(g_a\) homogeneous of degree
+\(l\) in \(X_a\), \(g_b\) homogeneous of degree \(l\) in \(X_b\), and \(g_0\) constant, under the
+constraint
+\[
+  \sum_{H\in X_a}x(H)^l+\sum_{H\in X_b}x(H)^l=\text{const}.
+\]
+As in the proof of Lemma~\ref{lem-transfer},
+at a maximiser where both parts are nonzero the two maxima \(\mathsf A\) and \(\mathsf B\) coincide,
+so the value does not change when the weight on \(X_a\) is removed and that on \(X_b\) is scaled up
+to keep the constraint. This gives a maximiser with fewer nonzero values, a contradiction. Hence the vertices lying in
+\(l\)-cliques of positive weight span a clique \(Q\), with \(q\le\omega\) vertices. Every
+\((l+1)\)-clique contributing to \(f_G(x)\) lies in \(Q\), and every \((l+1)\)-subset of \(Q\) is a
+clique, so \(f_G(x)=K(u)\) for the ground set \(Q\), \(k=l+1\) and \(u=x\) restricted to
+\(\binom Ql\), with \(S(u)=1\). If \(q\le l\), then \(f_G(x)=0\). Otherwise Theorem~\ref{thm-main} gives
+\(f_G(x)\le\binom q{l+1}\binom ql^{-(l+1)/l}\), and Lemma~\ref{lem-monotone} bounds this by its value at
+\(q=\omega\). The weight in the statement attains the bound.
+\end{proof}
+
+The step marked ``easy to see'' in \autocite[p.~249]{SosStraus1982Extremals} is the application of
+Theorem~\ref{thm-main}; the rest of the argument is theirs.
+
+\begin{remark}
+Take \(x\) proportional to the indicator of a family \(\mathcal H\) of \(l\)-cliques. Then
+Theorem~\ref{thm-ss} says that the number of \((l+1)\)-cliques all of whose \(l\)-faces lie in
+\(\mathcal H\) is at most \(\binom\omega{l+1}(|\mathcal H|/\binom\omega l)^{(l+1)/l}\). With
+\(\mathcal H\) all \(l\)-cliques this is the corollary of Sós and Straus on the number of cliques in
+graphs without \(K_{\omega+1}\) \autocite[p.~249]{SosStraus1982Extremals}; as printed, its proof
+rests on Theorem~1.2 and so on the step supplied here. For \(G\) complete the statement is
+weaker than Lovász's form of the Kruskal--Katona theorem: if \(|\mathcal H|=\binom yl\) with real
+\(y\ge l\), Lovász's theorem allows at most \(\binom y{l+1}\) such cliques, and
+\(\binom y{l+1}\le\binom r{l+1}\bigl(\binom yl/\binom rl\bigr)^{(l+1)/l}\) by Lemma~\ref{lem-monotone}. So
+for indicator weights on a complete graph, Theorem~\ref{thm-main} is a consequence of Kruskal--Katona;
+its content is in the general weights.
+\label{rem-01}
+\end{remark}
+
+\begin{remark}
+We looked for a proof of the clique case among the thirty works citing
+\autocite{SosStraus1982Extremals} that OpenAlex listed in December 2026 (all titles scanned, the five
+that looked relevant read), and by full-text and database searches for weighted and real-valued
+Kruskal--Katona and Maclaurin inequalities, and found none.
+Most citations concern the case \(l=1\) or the clique-count corollary of Remark~\ref{rem-01}.
+\label{rem-search}
+\end{remark}
+\section{Shadows of coloured families}
+\label{sec-shadows}
+Let the ground set be the disjoint union of \(r\) colour classes \(V_1,\dots,V_r\) of any sizes. A
+finite set is \emph{rainbow} if it meets each class at most once, and an \emph{\(r\)-coloured family of
+\(k\)-sets} is a finite family \(\cF\) of rainbow \(k\)-sets. Its \emph{shadow} \(\partial\cF\) is the family
+of \((k-1)\)-sets contained in some member, and \(\partial_l\cF\) is the family of \(l\)-sets contained
+in some member, so that \(\partial_l\cF=\partial^{k-l}\cF\). Frankl, Füredi and Kalai work in a
+universal model, the rainbow \(k\)-subsets of \(\mathbb N\) coloured by residues modulo \(r\)
+\autocite[p.~171]{Frankl1988Shadows}; every \(r\)-coloured family embeds there with all shadow sizes
+kept.
+\subsection{The shadow bound, by the theorem of Sós and Straus}
+\label{sec-shadows-ss}
+The theorem of Frankl, Füredi and Kalai bounds \(|\partial_l\cF|\) for every \(l\le k\). It follows by
+iteration from the case \(l=k-1\), a bound on the shadow itself. We state and prove that case first,
+in two ways, and deduce the theorem in Section~\ref{sec-shadows-all}.
+
+\begin{proposition}
+Let \(r\ge k\ge2\), let \(V_1,\dots,V_r\) be pairwise disjoint sets, and let \(\cF\) be an \(r\)-coloured
+family of \(k\)-sets with these colour classes: a finite family of \(k\)-subsets of
+\(V_1\cup\dots\cup V_r\) such that \(|F\cap V_i|\le1\) for all \(F\in\cF\) and \(1\le i\le r\). Then
+\[
+  \lvert \partial\cF\rvert\ge\binom r{k-1}\left(\frac{|\cF|}{\binom rk}\right)^{(k-1)/k},
+  \quad\text{equivalently}\quad
+  \lvert \cF\rvert^{k-1}\binom r{k-1}^k\le\binom rk^{k-1}|\partial\cF|^k.
+\]
+\label{prop-onestep}
+\end{proposition}
+
+\begin{proof}[First proof of Proposition~\ref{prop-onestep}]
+We may assume \(\cF\ne\emptyset\) and that the ground set is
+the union of the members of \(\cF\). Let \(G\) be the complete \(r\)-partite graph with parts
+\(V_1,\dots,V_r\). Its cliques are the rainbow sets, so \(\omega(G)\le r\), and its \((k-1)\)-cliques
+are the rainbow \((k-1)\)-sets. For \(H\in\cK_{k-1}(G)\) put
+\[
+  x(H)=\begin{cases}|\partial\cF|^{-1/(k-1)}&\text{if }H\in\partial\cF,\\0&\text{otherwise,}\end{cases}
+\]
+so that
+\[
+  \sum_{H\in\cK_{k-1}(G)}x(H)^{k-1}=|\partial\cF|\cdot|\partial\cF|^{-1}=1.
+\]
+Let \(\mathcal N=\bigl\{H'\in\cK_k(G):\binom{H'}{k-1}\subset\partial\cF\bigr\}\). Then \(\cF\subset\mathcal N\), and
+\begin{align*}
+  f_G(x)&=\sum_{H'\in\cK_k(G)}\ \prod_{H\in\binom{H'}{k-1}}x(H)
+  =\sum_{H'\in\mathcal N}\bigl(|\partial\cF|^{-1/(k-1)}\bigr)^k\\
+  &=|\mathcal N|\,|\partial\cF|^{-k/(k-1)}\ge|\cF|\,|\partial\cF|^{-k/(k-1)}.
+\end{align*}
+Write \(\omega=\omega(G)\). Since \(\cF\ne\emptyset\) we have \(k\le\omega\le r\), so Theorem~\ref{thm-ss} with
+\(l=k-1\) and Lemma~\ref{lem-monotone} give
+\[
+  \lvert \cF\rvert\,|\partial\cF|^{-k/(k-1)}\le f_G(x)\le\binom\omega k\binom\omega{k-1}^{-k/(k-1)}
+  \le\binom rk\binom r{k-1}^{-k/(k-1)}.
+\]
+The \((k-1)\)-th power of the outer inequality is the second form of the proposition.
+\end{proof}
+\subsection{A second proof, by Loomis--Whitney in each set of colours}
+\label{sec-shadows-lw}
+For a set of colours \(A\subset[r]\) with \(|A|=k\) let \(\cF_A\) be the family of members of \(\cF\) whose
+colours are exactly \(A\), and for \(B\subset[r]\) with \(|B|=k-1\) let \(f_B\) be the number of members of
+\(\partial\cF\) whose colours are exactly \(B\). So \(|\cF|=\sum_{A\in\binom{[r]}k}|\cF_A|\) and \(|\partial\cF|=\sum_{B\in\binom{[r]}{k-1}}f_B\).
+
+\begin{proposition}
+Let \(r\ge k\ge2\) and let \(\cF\) be an \(r\)-coloured family of \(k\)-sets. Then
+\[
+  \lvert \cF\rvert\le\sum_{A\in\binom{[r]}k}\ \prod_{B\in\binom A{k-1}}f_B^{1/(k-1)}
+  \le\binom rk\left(\frac{|\partial\cF|}{\binom r{k-1}}\right)^{k/(k-1)}.
+\]
+\label{prop-flag}
+\end{proposition}
+
+\begin{proof}
+Let \(A\in\binom{[r]}k\). Identify \(F\in\cF_A\) with the point of \(\prod_{j\in A}V_j\) whose \(j\)-th coordinate
+is the element of \(F\cap V_j\). For \(j\in A\) the projection that forgets the \(j\)-th coordinate is then
+\[
+  \pi_j(F)=F\setminus V_j\in\partial\cF,\quad\text{with colours }A\setminus\{j\},
+  \qquad\text{so}\qquad|\pi_j(\cF_A)|\le f_{A\setminus\{j\}}.
+\]
+By the discrete Loomis--Whitney inequality \autocite{LoomisWhitney1949} (the case of Shearer's lemma
+\autocite{ChungGrahamFranklShearer1986} in which each coordinate is covered \(k-1\) times),
+\[
+  \lvert \cF_A\rvert^{k-1}\le\prod_{j\in A}|\pi_j(\cF_A)|\le\prod_{j\in A}f_{A\setminus\{j\}}
+  =\prod_{B\in\binom A{k-1}}f_B.
+\]
+Put \(u(B)=f_B^{1/(k-1)}\) for \(B\in\binom{[r]}{k-1}\), so that \(S(u)=\sum_{B\in\binom{[r]}{k-1}}f_B=|\partial\cF|\). Then
+\begin{align*}
+  \lvert \cF\rvert=\sum_{A\in\binom{[r]}k}|\cF_A|
+  &\le\sum_{A\in\binom{[r]}k}\ \prod_{B\in\binom A{k-1}}f_B^{1/(k-1)}=K(u)\\
+  &\le\binom rk\left(\frac{S(u)}{\binom r{k-1}}\right)^{k/(k-1)}
+  =\binom rk\left(\frac{|\partial\cF|}{\binom r{k-1}}\right)^{k/(k-1)},
+\end{align*}
+where the second inequality is Theorem~\ref{thm-main}.
+\end{proof}
+
+\begin{proof}[Second proof of Proposition~\ref{prop-onestep}]
+The outer inequality of Proposition~\ref{prop-flag},
+\[
+  \lvert\cF\rvert\le\binom rk\left(\frac{|\partial\cF|}{\binom r{k-1}}\right)^{k/(k-1)},
+\]
+is the proposition.
+\end{proof}
+
+The first inequality of Proposition~\ref{prop-flag} is finer than Proposition~\ref{prop-onestep}:
+it bounds \(|\cF|\) by the numbers \(f_B\) of shadow sets of each colour type, and it is the place
+where the families \(\cF_A\) for different \(A\) interact, through the classes \(f_B\) they share.
+In the first proof the same interaction is handled by the Transfer Lemma.
+\subsection{All levels of the shadow}
+\label{sec-shadows-all}
+\begin{theorem}[{\cite[Theorem~5.1]{Frankl1988Shadows}}; {\cite[Theorem~1.4]{Frohmader2010}}]
+Let \(r\ge k\ge l\ge1\) and let \(\cF\) be an \(r\)-coloured family of \(k\)-sets with
+\(|\cF|=\binom rkx^k\), \(x\ge0\). Then \(|\partial_l\cF|\ge\binom rlx^l\).
+\label{thm-ffk}
+\end{theorem}
+
+\begin{proof}
+Write \(|\partial^j\cF|=\binom r{k-j}x_j^{k-j}\)
+with \(x_j\ge0\), so \(x_0=x\). The family \(\partial^j\cF\) is an \(r\)-coloured family of
+\((k-j)\)-sets, and for \(k-j\ge2\) Proposition~\ref{prop-onestep} applied to it gives \(x_{j+1}\ge x_j\).
+After \(k-l\) steps, \(|\partial_l\cF|=\binom rlx_{k-l}^l\ge\binom rlx^l\).
+\end{proof}
+
+\begin{mexample}
+\emph{Sharpness.} If \(|V_1|=\dots=|V_r|=x\) and \(\cF\) consists of all rainbow \(k\)-sets, then
+\(|\cF|=\binom rkx^k\) and \(|\partial\cF|=\binom r{k-1}x^{k-1}\): equality in
+Proposition~\ref{prop-onestep}. Likewise \(|\partial_l\cF|=\binom rlx^l\) for every \(l\le k\): equality in
+Theorem~\ref{thm-ffk}. No additive constant can be gained either. Removing one member from
+this family (with \(x\ge2\)) does not change the shadow, and the bound at \(|\cF|-1\) falls short of
+it by an amount that tends to \(0\) as \(x\to\infty\). For \(k=3\) the integer form is also tight far
+from these sizes: with \(r=4\) and classes of sizes \(x+1,x,x,x\), all rainbow \(3\)-sets give
+\(|\cF|=4x^3+3x^2\) and \(|\partial\cF|=6x^2+3x\), while the bound is
+\(6x^2(1+t)^{2/3}\) with \(t=\frac3{4x}\). By Taylor's formula
+\[
+  1+\frac{2t}3-\frac{t^2}9<(1+t)^{2/3}<1+\frac{2t}3\qquad(t>0),
+\]
+since the second derivative of \((1+t)^{2/3}\) is negative and the third is positive. So the bound lies
+strictly between \(6x^2+3x-\frac38\) and \(6x^2+3x\), and \(|\partial\cF|\) is the least integer it allows.
+\label{ex-sharp}
+\end{mexample}
+
+\begin{corollary}
+Let \(\Delta\) be an \(r\)-colourable simplicial complex on \(n\) vertices with \(r\mid n\), and let
+\(f_j\) be its number of \(j\)-element faces and \(t_j=\binom rj(n/r)^j\) the number of \(j\)-cliques of
+the Turán graph \(T(n,r)\). Then \(f_l/t_l\ge(f_k/t_k)^{l/k}\) for \(1\le l\le k\le r\), and
+\(f_k\le t_k\). In particular \(f_j/t_j\) does not increase with \(j\).
+\label{cor-kozlov}
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm-ffk} to the \(k\)-element faces, with \(f_k=\binom rkx^k\): then
+\(f_l\ge\binom rlx^l\), so \(f_l/t_l\ge(rx/n)^l=(f_k/t_k)^{l/k}\). With \(l=1\), \(n\ge f_1\ge rx\), so
+\(f_k/t_k=(rx/n)^k\le1\), and then \((f_k/t_k)^{l/k}\ge f_k/t_k\).
+\end{proof}
+
+Kozlov conjectured \autocite[Conjecture~6.2]{Kozlov1997}, and Goodarzi proved for all \(n\)
+\autocite[Theorem~1.1]{Goodarzi2014Convex}, that the convex hull of the \(f\)-vectors of the \(r\)-colourable
+complexes on \(n\) vertices is generated by the truncations \((t_1,\dots,t_j,0,\dots,0)\), \(1\le j\le r\), of the
+clique vector of \(T(n,r)\). (The conjecture has a second half, on Betti numbers, which does not concern
+us.) For \(r\mid n\) this follows from Corollary~\ref{cor-kozlov}. The truncations are the \(f\)-vectors of
+skeleta of the clique complex of \(T(n,r)\), which is \(r\)-colourable. Conversely, let \(\Delta\) be as in
+the corollary, with \(f_1=n=t_1\), and put \(f_{r+1}/t_{r+1}=0\). Then
+\[
+  (f_1,\dots,f_r)=\sum_{j=1}^rc_j\,(t_1,\dots,t_j,0,\dots,0),\qquad
+  c_j=\frac{f_j}{t_j}-\frac{f_{j+1}}{t_{j+1}}\ge0,\qquad
+  \sum_{j=1}^rc_j=\frac{f_1}{t_1}=1 ;
+\]
+compare \autocite[Lemma~2.1]{Goodarzi2014Convex}.
+\subsection{Remarks}
+\label{sec-shadows-remarks}
+\begin{remark}
+Frankl, Füredi and Kalai prove Theorem~\ref{thm-ffk} for \(r=k\) by Shearer's inequality and the
+arithmetic--geometric mean inequality, and reduce the case \(r>k\) to it by summing over the sets of colours:
+each \(l\)-set of colours lies in \(\binom{r-l}{k-l}\) of the \(k\)-sets \(A\), which gives
+\autocite[p.~177]{Frankl1988Shadows}
+\[
+  \binom{r-l}{k-l}|\partial_l\cF|\ge\sum_{A\in\binom{[r]}k}|\partial_l\cF_A|\ge\binom kl\sum_{A\in\binom{[r]}k}|\cF_A|^{l/k}.
+\]
+It remains to bound \(\sum_{A\in\binom{[r]}k}|\cF_A|^{l/k}\) from below by
+\(\binom rkx^l\), given \(\sum_{A\in\binom{[r]}k}|\cF_A|=\binom rkx^k\), and the printed proof does so with Jensen's
+inequality. But \(t\mapsto t^{l/k}\) is concave, and the average of the \(|\cF_A|\) is \(x^k\), so Jensen's
+inequality gives
+\[
+  \binom rk^{-1}\sum_{A\in\binom{[r]}k}|\cF_A|^{l/k}
+  \le\Bigl(\binom rk^{-1}\sum_{A\in\binom{[r]}k}|\cF_A|\Bigr)^{l/k}=x^l,
+\]
+an upper bound. The lower bound is false. For example, let \(r=3\), \(k=2\), \(l=1\) and let \(\cF\) consist of the four
+edges between two classes of size two. Then \(|\cF|=4=3x^2\), \(x=2/\sqrt3\), and
+\(\sum_{A\in\binom{[r]}k}|\cF_A|^{1/2}=2<3x=2\sqrt3\). The theorem holds for this family, since
+\(|\partial_1\cF|=4\ge2\sqrt3\); it is the intermediate inequality that fails. The loss is in
+the first inequality of the chain, which counts every \(l\)-set in the shadow as if all \(\binom{r-l}{k-l}\) colour sets
+shared it. A proof for \(r>k\) has to account for how far the shadows of different \(\cF_A\) really
+overlap, as both proofs above do.
+\label{rem-ffk}
+\end{remark}
+
+\begin{remark}
+Frohmader \autocite[Theorem~1.4]{Frohmader2010} states Theorem~\ref{thm-ffk} for \(r\)-colourable
+simplicial complexes and proves it in two steps: the coloured Kruskal--Katona theorem
+\autocite[Theorem~1.2]{Frankl1988Shadows} determines the least possible shadow asymptotically, as the
+number of faces tends to infinity \autocite[Lemma~3.4]{Frohmader2010}, and replacing every vertex by
+\(q\) copies of the same colour, which multiplies the number of \(j\)-element faces by \(q^j\),
+transfers the asymptotic bound to every complex. He calls his proof
+independent of that of Frankl, Füredi and Kalai, and simpler; he does not discuss the step of
+Remark~\ref{rem-ffk}. The coloured Kruskal--Katona theorem is true, but its original proof, in
+\autocite{Frankl1988Shadows}, is not correct as stated: Chong points out that Claim~4.2(ii) there is
+false \autocite[Section~7.1]{Chong2014Colored}. London gave a different proof
+\autocite{London1994ColoredKK}, and Chong proves a more general theorem
+\autocite[Theorem~6.6]{Chong2014Colored}; he also lists further proofs. The two proofs of
+Proposition~\ref{prop-onestep} given here do not use the coloured Kruskal--Katona theorem.
+\label{rem-frohmader}
+\end{remark}
+\section{Formal verification and computations}
+\label{sec-lean}
+The Lean files and the scripts behind the computations are in the directories \texttt{lean/} and
+\texttt{verification-code/} of the public repository \url{https://gitlab.liu.se/jansn19/exterior-convex}, whose
+directory \texttt{articles/maclaurin-simplex-faces/} lists those that belong to this paper.
+\subsection{Lean}
+\label{sec-lean-lean}
+The file \texttt{ExteriorConvex/Shadows/WeightedMaclaurin.lean} of the Lean~4 library accompanying this
+paper defines, for a finite set \(V\) of any type, \(k\in\mathbb N\) and \(u\) a real function on
+finite sets, the sums
+\[
+  \mathtt{cliqueSum}\ V\ k\ u=\sum_{A\in\binom Vk}\prod_{B\in\binom A{k-1}}u(B),\qquad
+  \mathtt{powerSum}\ V\ k\ u=\sum_{B\in\binom V{k-1}}u(B)^{k-1},
+\]
+and proves \texttt{cliqueSum\_le}, which is Theorem~\ref{thm-main} for \(2\le k\le|V|\) and \(u\ge0\), and
+\texttt{cliqueSum\_pow\_le}, the same with powers cleared. The proof follows Section~\ref{sec-main}: the
+induction through the link \texttt{V.erase i}, Hölder's inequality from Mathlib, and
+Lemma~\ref{lem-vertex-sum} by weighted Hölder and Cauchy--Schwarz.
+
+The shadow bounds are in \texttt{ExteriorConvex/Shadows/LoomisWhitney.lean} and
+\texttt{ExteriorConvex/Shadows/ColouredShadow.lean}. A colouring is a map \(c\colon\alpha\to\kappa\) to a
+finite type of \(r\) colours, and \texttt{IsRainbowFamily c k F} says that every member of the finite
+family \texttt{F} is a \(k\)-set on which \(c\) is injective; the shadow is Mathlib's \texttt{Finset.shadow}. The
+theorem \texttt{loomisWhitney} is the discrete Loomis--Whitney inequality in the form used in the proof of
+Proposition~\ref{prop-flag}, for any nonempty finite family of finite sets and the projections that
+delete the elements of one colour. Mathlib has neither Loomis--Whitney nor Shearer's lemma, so it
+is proved directly, by induction on the set of colours and Hölder's inequality for several factors.
+The theorem \texttt{card\_pow\_mul\_choose\_le} is Proposition~\ref{prop-onestep} with powers cleared, in
+\(\mathbb N\), and its proof is the second proof above, from \texttt{loomisWhitney} and
+\texttt{cliqueSum\_pow\_le}. The theorem \texttt{card\_pow\_mul\_choose\_le\_iterate} is Theorem~\ref{thm-ffk} in the
+form \(|\cF|^l\binom rl^k\le\binom rk^l\,|\partial^{k-l}\cF|^k\) for \(1\le l\le k\le r\), by the
+iteration in the proof of that theorem.
+
+All five main theorems (\texttt{cliqueSum\_le}, \texttt{cliqueSum\_pow\_le}, \texttt{loomisWhitney},
+\texttt{card\_pow\_mul\_choose\_le}, \texttt{card\_pow\_mul\_choose\_le\_iterate}) depend only on the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The first proof of Proposition~\ref{prop-onestep}, through
+Theorem~\ref{thm-ss}, is not formalised.
+\subsection{Computations}
+\label{sec-lean-computations}
+Before the proofs were found, Proposition~\ref{prop-onestep} was tested numerically in exact integer
+arithmetic, in three ways:
+\begin{itemize}
+\item on the initial segments of the colex order in the universal model, which by the coloured
+Kruskal--Katona theorem have the smallest shadows: every size up to \(10^7\) for \(2\le k<r\le10\),
+for \(k=3\) with \(r\le16\) and \(k=4\) with \(r\le12\), up to \(10^8\) for
+\((k,r)\in\{(3,4),(3,5),(4,5)\}\), and at \(5.5\cdot10^7\) further sizes up to about \(10^{21}\);
+\item over all families on small ground sets, by enumerating every possible shadow, without using the
+coloured Kruskal--Katona theorem (for \((k,r)=(3,4)\), every choice of class sizes
+\(a_1,\dots,a_4\) with \(e_2(a)\le34\), and four larger ones);
+\item by simulated annealing and local search on larger and unbalanced ground sets.
+\end{itemize}
+
+No violation was found. Equality occurred exactly at the sizes \(\binom rkx^k\), and the exhaustive
+minima agreed with the colex segments wherever both were computed, which is also a check of the
+coloured Kruskal--Katona theorem on those ground sets. Theorem~\ref{thm-main} itself was tested on
+random and locally optimised weights for \(k\le5\) and \(r\le8\). The computations used Python and C.
+\section*{Disclosure of AI assistance}
+\label{sec-disclosure}
+This manuscript was produced with substantial assistance from large language models, Claude
+(Anthropic) and, in one place, Gemini (Google), and the extent of it is set out here rather than
+left to be inferred. The work listed below was done on 6~December 2026. The text was revised later
+that month by Claude Opus~5.6, following the author's comments on reading it. The examples and
+remarks were then read by Claude Fable~5.2, which found the argument in Example~\ref{ex-sharp} that the
+shadow is the least integer the bound allows.
+
+\begin{itemize}
+\item \textbf{Remark~\ref{rem-ffk}.} The reversed use of Jensen's inequality in \autocite[p.~177]{Frankl1988Shadows}
+was found by Gemini~4 Hydrogen (Google), writing a literature note on that paper at the author's
+request, and confirmed against the scan by Claude Opus~5.5.
+\item \textbf{Proposition~\ref{prop-onestep} as a conjecture} was formulated by Claude, at the author's request
+to write the one-step form down as a conjecture.
+\item \textbf{Theorem~\ref{thm-main} and its proof, Lemmas~\ref{lem-counting} and \ref{lem-vertex-sum}, the second
+proof for \(k=3\), and Proposition~\ref{prop-flag} with its proof} were found by an instance of
+Claude Opus~5.5 asked to prove the conjecture, and checked step by step by a second instance. The
+Hölder route of Lemma~\ref{lem-vertex-sum} replaced the original Jensen step (Remark~\ref{rem-jensen})
+and was found by the second instance.
+\item \textbf{The literature.} That Theorem~\ref{thm-ffk} was already proved \autocite{Frohmader2010}, and that
+Theorem~\ref{thm-main} is the step left open in \autocite{SosStraus1982Extremals}, were found by
+instances of Claude searching the literature. The pages of \autocite{SosStraus1982Extremals} that are
+used here were then read by the second instance.
+\item \textbf{The first proof of Proposition~\ref{prop-onestep}, Lemma~\ref{lem-monotone}, Remark~\ref{rem-01} and
+Corollary~\ref{cor-kozlov}} were worked out by Claude from these findings.
+\item \textbf{Computations and formal verification.} The computations of Section~\ref{sec-lean-computations} and
+the Lean formalisation (all three files) were done by instances of Claude, and checked by
+another instance: statements read against the paper, the axioms printed separately.
+\item \textbf{Drafting.} The paper was written by Claude at the author's direction; the title was proposed by
+Claude and chosen by the author.
+\end{itemize}
+
+The numerical claims of Example~\ref{ex-sharp} (for \(x\le20000\)) and Section~\ref{sec-lean-computations} were checked by
+exact computation. The bibliographic data of the references added for this paper were checked
+against Crossref. The problem number in \autocite{Lovasz1979Problems} was checked only against its
+citation in \autocite[p.~176]{Frankl1988Shadows}, not in the book itself.
+
+The author has verified the results to the best of his
+ability, made the final edits, and assumes full responsibility for any errors, mistakes or gaps
+that remain.
+\section*{Funding}
+\label{sec-funding}
+This research received no external funding. It was carried out as part of the author's regular duties
+at Linköping University, within the fraction of that employment allocated to research.
+\section*{Conflicts of interest}
+\label{sec-conflicts}
+The author declares no financial or non-financial conflicts of interest. The nature and extent of
+large-language-model assistance in producing this manuscript is disclosed in full in the section
+above.
+\begin{thebibliography}{CGFS86}
+
+\bibitem[CGFS86]{ChungGrahamFranklShearer1986}
+Fan R.~K. Chung, Ronald~L. Graham, Peter Frankl, and James~B. Shearer.
+\newblock Some intersection theorems for ordered sets and graphs.
+\newblock {\em Journal of Combinatorial Theory, Series A}, 43(1):23--37, 1986.
+
+\bibitem[Cho15]{Chong2014Colored}
+Kai Fong~Ernest Chong.
+\newblock Hilbert functions of colored quotient rings and a generalization of
+  the {C}lements--{L}indstr{\"o}m theorem.
+\newblock {\em Journal of Algebraic Combinatorics}, 42(1):1--23, 2015.
+\newblock
+  \mbox{\href{https://arxiv.org/abs/1403.3158}{arXiv:\nolinkurl{1403.3158}}}.
+
+\bibitem[CY24]{ChaoYu2024KruskalKatonaType}
+Ting-Wei Chao and Hung-Hsun~Hans Yu.
+\newblock Kruskal--{K}atona-type problems via the entropy method.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 169:480--506, 2024.
+\newblock
+  \mbox{\href{https://arxiv.org/abs/2307.15379}{arXiv:\nolinkurl{2307.15379}}}.
+
+\bibitem[FFK88]{Frankl1988Shadows}
+Peter Frankl, Zolt{\'a}n F{\"u}redi, and Gil Kalai.
+\newblock Shadows of colored complexes.
+\newblock {\em Mathematica Scandinavica}, 63:169--178, 1988.
+
+\bibitem[Fin92]{Finner1992}
+Helmut Finner.
+\newblock A generalization of {H}{\"o}lder's inequality and some probability
+  inequalities.
+\newblock {\em The Annals of Probability}, 20(4):1893--1901, 1992.
+
+\bibitem[Fri04]{Friedgut2004}
+Ehud Friedgut.
+\newblock Hypergraphs, entropy, and inequalities.
+\newblock {\em The American Mathematical Monthly}, 111(9):749--760, 2004.
+
+\bibitem[Fro10]{Frohmader2010}
+Andrew Frohmader.
+\newblock Approximations to the {K}ruskal--{K}atona theorem, 2010.
+\newblock
+  \mbox{\href{https://arxiv.org/abs/1010.2288}{arXiv:\nolinkurl{1010.2288}}}.
+
+\bibitem[Goo14]{Goodarzi2014Convex}
+Afshin Goodarzi.
+\newblock Convex hull of face vectors of colored complexes.
+\newblock {\em European Journal of Combinatorics}, 36:247--250, 2014.
+\newblock
+  \mbox{\href{https://arxiv.org/abs/1210.8390}{arXiv:\nolinkurl{1210.8390}}}.
+
+\bibitem[Koz97]{Kozlov1997}
+Dmitry~N. Kozlov.
+\newblock Convex hulls of $f$- and $\beta$-vectors.
+\newblock {\em Discrete \& Computational Geometry}, 18(4):421--431, 1997.
+
+\bibitem[Lon94]{London1994ColoredKK}
+Eran London.
+\newblock A new proof of the colored {K}ruskal--{K}atona theorem.
+\newblock {\em Discrete Mathematics}, 126(1--3):217--223, 1994.
+
+\bibitem[Lov79]{Lovasz1979Problems}
+L{\'a}szl{\'o} Lov{\'a}sz.
+\newblock {\em Combinatorial Problems and Exercises}.
+\newblock North-Holland, Amsterdam, 1979.
+
+\bibitem[LW49]{LoomisWhitney1949}
+Lynn~H. Loomis and Hassler Whitney.
+\newblock An inequality related to the isoperimetric inequality.
+\newblock {\em Bulletin of the American Mathematical Society}, 55(10):961--962,
+  1949.
+
+\bibitem[MS65]{MotzkinStraus1965}
+Theodore~S. Motzkin and Ernst~G. Straus.
+\newblock Maxima for graphs and a new proof of a theorem of {T}ur{\'a}n.
+\newblock {\em Canadian Journal of Mathematics}, 17:533--540, 1965.
+
+\bibitem[Riv02]{Rivin2002Cycles}
+Igor Rivin.
+\newblock Counting cycles and finite dimensional {$L^p$} norms.
+\newblock {\em Advances in Applied Mathematics}, 29(4):647--662, 2002.
+\newblock
+  \mbox{\href{https://arxiv.org/abs/math/0111106}{arXiv:\nolinkurl{math/0111106}}}.
+
+\bibitem[SS82]{SosStraus1982Extremals}
+Vera~T. S{\'o}s and Ernst~G. Straus.
+\newblock Extremals of functions on graphs with applications to graphs and
+  hypergraphs.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 32(3):246--257,
+  1982.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,4 @@
+$ python3 code/oneoff/maclaurin_sharpness_integer_check.py     (2026-12-22, jts-pc, Python 3.12.12)
+counts confirmed by enumeration for 1 <= x <= 4
+1 <= x <= 20000: 0 exceptions to 'the shadow is the least integer allowed' []
+PASS

@@ -1,0 +1,24 @@
+$ python3 code/oneoff/ffk51_proof_check_lemma.py     (2026-12-22, jts-pc, Python 3.12.12)
+(2, 2) max ratio found 1.000000   ratio at uniform 1.000000
+(2, 3) max ratio found 1.000000   ratio at uniform 1.000000
+(2, 4) max ratio found 1.000000   ratio at uniform 1.000000
+(2, 5) max ratio found 1.000000   ratio at uniform 1.000000
+(2, 6) max ratio found 1.000000   ratio at uniform 1.000000
+(2, 7) max ratio found 1.000000   ratio at uniform 1.000000
+(2, 8) max ratio found 1.000000   ratio at uniform 1.000000
+(3, 3) max ratio found 1.000000   ratio at uniform 1.000000
+(3, 4) max ratio found 0.999999   ratio at uniform 1.000000
+(3, 5) max ratio found 0.999991   ratio at uniform 1.000000
+(3, 6) max ratio found 0.999978   ratio at uniform 1.000000
+(3, 7) max ratio found 0.999876   ratio at uniform 1.000000
+(3, 8) max ratio found 0.999817   ratio at uniform 1.000000
+(4, 4) max ratio found 0.999999   ratio at uniform 1.000000
+(4, 5) max ratio found 0.999983   ratio at uniform 1.000000
+(4, 6) max ratio found 0.999842   ratio at uniform 1.000000
+(4, 7) max ratio found 0.999042   ratio at uniform 1.000000
+(4, 8) max ratio found 0.979976   ratio at uniform 1.000000
+(5, 5) max ratio found 0.999999   ratio at uniform 1.000000
+(5, 6) max ratio found 0.999921   ratio at uniform 1.000000
+(5, 7) max ratio found 0.998467   ratio at uniform 1.000000
+(5, 8) max ratio found 0.992236   ratio at uniform 1.000000
+chain violations: 0

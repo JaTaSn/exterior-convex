@@ -1,0 +1,11 @@
+$ python3 code/oneoff/ffk51_lemma_random_check.py     (2026-12-22, jts-pc, Python 3.12.12)
+r=3 k=2 max ratio found 1.000000
+r=4 k=2 max ratio found 1.000000
+r=4 k=3 max ratio found 0.999999
+r=5 k=3 max ratio found 0.999988
+r=6 k=3 max ratio found 0.999951
+r=5 k=4 max ratio found 0.999989
+r=6 k=4 max ratio found 0.999771
+r=6 k=5 max ratio found 0.999809
+r=7 k=4 max ratio found 0.995821
+overall max ratio 0.9999999982133849

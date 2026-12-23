@@ -429,6 +429,37 @@ opposed to its statements), run before starting rung 3:
    now two propositions, `prop-row-below` and `prop-col-beyond`, with two proofs and a shared
    shaping lemma. Both constructions are checked as printed.
 
+## Coloured shadows: a Maclaurin inequality, Loomis–Whitney, FFK Theorem 5.1 (added 2026-12-06)
+
+For a **separate paper**, "A Maclaurin inequality on the faces of a simplex", which is not part of the
+exterior-convex series. These three modules import Mathlib and each other, and nothing else from this
+library. They live in the namespace `ExteriorConvex.Shadows`. Axioms of all five main theorems:
+`propext`, `Classical.choice`, `Quot.sound` (last printed 2026-12-22).
+
+| statement in the paper | declaration | module |
+|---|---|---|
+| main theorem (`thm-main`) | `cliqueSum_le` | `Shadows/WeightedMaclaurin.lean` |
+| the same, powers cleared | `cliqueSum_pow_le` | `Shadows/WeightedMaclaurin.lean` |
+| the sum over the vertices (`lem-vertex-sum`, second bound) | `sum_mul_rpow_le` | `Shadows/WeightedMaclaurin.lean` |
+| discrete Loomis–Whitney, used for `prop-flag` | `loomisWhitney` | `Shadows/LoomisWhitney.lean` |
+| the shadow bound (`prop-onestep`), by the second proof | `card_pow_mul_choose_le` | `Shadows/ColouredShadow.lean` |
+| all levels of the shadow (`thm-ffk`) | `card_pow_mul_choose_le_iterate` | `Shadows/ColouredShadow.lean` |
+
+- `cliqueSum V k u` is K(u) and `powerSum V k u` is S(u), for any finite ground set, 2 ≤ k ≤ r and
+  u ≥ 0. The induction runs over the link `V.erase i`.
+- A colouring is `c : α → κ` with `[Fintype κ]` and r = `Fintype.card κ`; `IsRainbowFamily c k ℱ` says
+  that every member is a k-set on which `c` is injective; the shadow is Mathlib's `∂`
+  (`Finset.shadow`), iterated as `∂^[j]`.
+- `loomisWhitney` is |P|^{|A|−1} ≤ ∏_{j∈A} |P.image (colourErase c j)|, for any nonempty finite family
+  of finite sets. Mathlib has neither Loomis–Whitney nor Shearer's lemma; the proof is by induction
+  on A, with an n-factor Hölder inequality (`sum_prod_rpow_inv_le`).
+- `card_pow_mul_choose_le` is |ℱ|^{k−1}·C(r,k−1)^k ≤ C(r,k)^{k−1}·|∂ℱ|^k for 2 ≤ k ≤ r, and
+  `card_pow_mul_choose_le_iterate` is |ℱ|^l·C(r,l)^k ≤ C(r,k)^l·|∂^{k−l}ℱ|^k for 1 ≤ l ≤ k ≤ r.
+
+**Not formalised:** the first proof of the shadow bound (through Sós and Straus's Transfer Lemma) and
+their Theorem 1.2; the monotonicity lemma `lem-monotone`; the second proof for k = 3; the corollary on
+f-vectors of r-colourable complexes.
+
 ## Build
 
 Same toolchain and Mathlib revision as `~/Repositories/commutator-varieties/LEAN`, whose built

@@ -64,3 +64,6 @@ import ExteriorConvex.Facets.Tight
 import ExteriorConvex.Vertices.SecondProof
 import ExteriorConvex.Facets.Irredundant
 import ExteriorConvex.Vertices.GapOne
+import ExteriorConvex.Shadows.WeightedMaclaurin
+import ExteriorConvex.Shadows.LoomisWhitney
+import ExteriorConvex.Shadows.ColouredShadow

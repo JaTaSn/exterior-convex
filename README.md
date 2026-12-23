@@ -74,6 +74,12 @@ Lattice points of the Kozlov polytope.*
 **Parts IV and V** are in preparation. Part IV treats the vertices and facets of the Kozlov
 polytope at every rank.
 
+**A separate paper**, not part of the series: *A Maclaurin inequality on the faces of a simplex*,
+prepared for arXiv in December 2026. It belongs to extremal combinatorics (the theorem of Sós and Straus, and shadows of
+coloured families) and needs nothing about exterior algebras. It is here because its Lean proofs
+were written in the same library. [`articles/maclaurin-simplex-faces/`](articles/maclaurin-simplex-faces/)
+holds the paper and lists exactly which files belong to it.
+
 The arXiv versions are the ones to read and cite. The arXiv package of each part is in
 `articles/article-N/arxiv-submission/`, and it builds with pdfLaTeX.
 
@@ -137,7 +143,7 @@ and the formalization; this repository may move or change, the archive will not.
 
 ## The Lean formalization
 
-[`lean/`](lean/) is a standalone Lake project: **69 files, about 31,900 lines, no `sorry`, no
+[`lean/`](lean/) is a standalone Lake project: **72 files, about 33,000 lines, no `sorry`, no
 custom axioms.** It is organized by theme rather than by article, because the same core serves
 every part. **[`lean/README.md`](lean/README.md) is the authoritative record** of what is and is
 not proved: it maps each numbered statement in the articles to its Lean declaration. Part III
@@ -160,6 +166,8 @@ What it covers:
 - **Vertices and facets at every rank, and a Kruskal–Katona theorem for modules**: material for
   Parts IV and V, among it the number of vertices as a product of transfer matrices and every
   numbered result of Part V.
+- **A Maclaurin inequality and shadows of coloured families**: for the separate paper named above.
+  Three modules in `ExteriorConvex/Shadows/`, which use nothing else from the library.
 
 **The printed proofs and the formal ones are the same proofs**, deliberately. Where the
 formalization found a shorter route, the article was rewritten to take it. Remark
@@ -192,12 +200,12 @@ lake build
 
 A clean build ends with `Build completed successfully` and no `error:`. The warnings are Mathlib
 deprecations (mostly `if_pos`/`if_neg`) and linter notes (unused `simp` arguments and variables).
-None is an error, and none concerns `sorry`. Last checked 2026-11-18: 8,874 jobs, 0 errors.
+None is an error, and none concerns `sorry`. Last checked 2026-12-22: 8,877 jobs, 0 errors.
 
 To confirm that nothing is hidden:
 
 ```sh
-grep -rn sorry ExteriorConvex/          # expect no matches
+grep -rn sorry ExteriorConvex/          # expect only comments, saying that there is none
 ```
 
 For the axiom check, run the following in `lake env lean` or in an editor. The declarations live
@@ -266,7 +274,9 @@ of memory and are best run one at a time.
 
 - [`REFERENCE-CERTIFICATE.md`](references/REFERENCE-CERTIFICATE.md) for Part I;
 - [`REFERENCE-CERTIFICATE-article2.md`](references/REFERENCE-CERTIFICATE-article2.md) for Part II;
-- [`REFERENCE-CERTIFICATE-article3.md`](references/REFERENCE-CERTIFICATE-article3.md) for Part III.
+- [`REFERENCE-CERTIFICATE-article3.md`](references/REFERENCE-CERTIFICATE-article3.md) for Part III;
+- [`REFERENCE-CERTIFICATE-maclaurin.md`](references/REFERENCE-CERTIFICATE-maclaurin.md) for the
+  separate paper on a Maclaurin inequality.
 
 For every work the article cites, a certificate gives the full bibliographic entry and the claim
 it supports. It then either quotes the source verbatim, with page or theorem number, from a copy

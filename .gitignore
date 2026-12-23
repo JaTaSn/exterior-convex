@@ -22,3 +22,4 @@ articles/article-2/arxiv-submission/*.pdf
 __pycache__/
 articles/article-3/arxiv-submission.tar.gz
 articles/article-3/arxiv-submission/*.pdf
+articles/maclaurin-simplex-faces/arxiv-submission/*.pdf

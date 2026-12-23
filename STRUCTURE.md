@@ -77,6 +77,14 @@ home and copy them over. There are two exceptions:
     of shipping ancillary files. `ARXIV-METADATA.txt` there holds the form fields (title, abstract
     in self-contained TeX and in plain text, MSC, comments). The preview PDF and the tarball are
     not tracked.
+- **`maclaurin-simplex-faces/`**: a separate paper, not part of the series (Lean and scripts added
+  2026-12-22, the text 2026-12-23). Everything in it is written by
+  `code/make_arxiv_submission_maclaurin.py` in the working home, except the READMEs,
+  `ARXIV-METADATA.txt` and `make-tarball.sh`, which it keeps.
+  - `maclaurin-simplex-faces.{org,tex,pdf}`: from the working home's
+    `article/maclaurin-simplex-faces_draft_1`, with the bibliography path rewritten to the `.bib`
+    beside them, which has only the entries this paper cites.
+  - `arxiv-submission/`: the arXiv package, one `.tex` file; no figures and no `anc/`.
 - **`img/`**: figures used by Part I, which refers to them as `../img/`.
 
 ### `lean/`
@@ -103,8 +111,8 @@ machine. Three that did not were fixed on 2026-11-14. In a `.sage` script use `s
 - `exterior-convex-references.bib`: copied from the working home's
   `literature/exterior-convex-references.bib`.
 - `REFERENCE-CERTIFICATE.md` (Part I, 2026-09-20), `REFERENCE-CERTIFICATE-article2.md` (Part II,
-  2026-10-08 to 10), `REFERENCE-CERTIFICATE-article3.md` (Part III, 2026-11-14). Written here; see
-  above.
+  2026-10-08 to 10), `REFERENCE-CERTIFICATE-article3.md` (Part III, 2026-11-14),
+  `REFERENCE-CERTIFICATE-maclaurin.md` (the Maclaurin paper, 2026-12-23). Written here; see above.
 - `CITATIONS-TO-VERIFY.md`: the worklist that Part I's certificate grew from (the works cited
   with no local copy, and what needed checking about each). It is discharged, and kept as the
   record of that check.
@@ -126,10 +134,19 @@ machine. Three that did not were fixed on 2026-11-14. In a `.sage` script use `s
   `verification-code/` and from Part I's `arxiv-submission/anc/verification-code/`. The latter
   means that folder no longer matches the package exactly: arXiv's ancillary files for
   2609.23605v1 still include the two packages. Both remain in this repository's git history.
+- **Later work, not released**: some modules of `LEAN/` with their `import` lines and README section,
+  and the scripts and runs that go with them.
+- **Working material of the Maclaurin paper**: agents' reports, and tools for the author's own reading
+  copy.
 - **Everything else in the working home**: the logbook, the working notes, the review rounds and
   the correspondence.
 
 ## The copy recipe
+
+**Do not run the recipe below as it stands** (2026-12-22). Since it was last used the working home
+has gained unreleased material that it would copy (see above). Add exclusions for it first, and read
+the dry run. The files for the Maclaurin paper were therefore copied one by one, and the shared
+bibliography was not copied.
 
 As used on 2026-11-14, and again on 2026-11-19 with two more exclusions (the report generator and
 the bigraded f-vector scripts, which belong to no written part). In a fresh clone every file has
